@@ -16,11 +16,17 @@ import {
 import {
   NEUTRAL_PRESETS,
   SEMANTIC_COLORS,
+  type BackgroundSettings,
   type BrandSlot,
   type ColorSettings,
   type NeutralPreset,
   type SemanticColor,
 } from "@/lib/modules/color/settings"
+import {
+  deriveDarkBackground,
+  generateSurfaces,
+  type SurfaceName,
+} from "@/lib/modules/color/surface"
 
 export const BRAND_PALETTES = [
   "primary",
@@ -99,7 +105,9 @@ export function generateColorSystem(settings: ColorSettings): ColorSystem {
     ref: `${name}.${step}`,
   })
   const n = (step: Step) => ref("neutral", step)
-  const darkBg = neutral[950]
+  const surfaces = resolveSurfaces(settings.background, n)
+  const lightBg = surfaces.background.light.hex
+  const darkBg = surfaces.background.dark.hex
 
   /** First step from the anchor, moving toward `dir`, that reaches `min` contrast on `bg`. */
   const readable = (
@@ -166,7 +174,7 @@ export function generateColorSystem(settings: ColorSettings): ColorSystem {
   // Focus ring is a non-text indicator: 3:1 against the page (WCAG 1.4.11).
   // A primary that already gets there is used as-is.
   const ring: Role = {
-    light: readable("primary", "#ffffff", 3, "darker"),
+    light: readable("primary", lightBg, 3, "darker"),
     dark: readable("primary", darkBg, 3, "lighter"),
   }
   const secondary = brandRole("secondary")
@@ -177,14 +185,17 @@ export function generateColorSystem(settings: ColorSettings): ColorSystem {
   // Destructive is also error text (text-destructive), so it needs 4.5:1 on
   // the page; in dark mode that's a lighter red, as in shadcn's own theme.
   semantic.destructive = withFg({
-    light: readable("destructive", "#ffffff", 4.5, "darker"),
+    light: readable("destructive", lightBg, 4.5, "darker"),
     dark: readable("destructive", darkBg, 4.5, "lighter"),
   })
   const border: Role = { light: n(200), dark: { hex: "#ffffff", alpha: 0.1 } }
   const input: Role = { light: n(200), dark: { hex: "#ffffff", alpha: 0.15 } }
-  const background: Role = { light: WHITE, dark: n(950) }
-  const foreground: Role = { light: n(950), dark: n(50) }
-  const card: Role = { light: WHITE, dark: n(900) }
+  const background = surfaces.background
+  const foreground: Role = {
+    light: on(background.light),
+    dark: on(background.dark),
+  }
+  const card = surfaces.card
 
   const roles: Record<string, Role> = {
     background,
@@ -197,11 +208,15 @@ export function generateColorSystem(settings: ColorSettings): ColorSystem {
     "primary-foreground": primaryRole.fg,
     secondary: secondary.fill,
     "secondary-foreground": secondary.fg,
-    muted: { light: n(100), dark: n(800) },
-    // Must read on the muted fill, the darker of its two backgrounds.
+    muted: surfaces.muted,
+    // Must read on the muted fill, the one of its backgrounds with the least
+    // contrast against text.
     "muted-foreground": {
-      light: readable("neutral", neutral[100], 4.5, "darker"),
-      dark: n(400),
+      light: readable("neutral", surfaces.muted.light.hex, 4.5, "darker"),
+      dark:
+        contrast(neutral[400], surfaces.muted.dark.hex) >= 4.5
+          ? n(400)
+          : readable("neutral", surfaces.muted.dark.hex, 4.5, "lighter"),
     },
     accent: accent.fill,
     "accent-foreground": accent.fg,
@@ -210,7 +225,7 @@ export function generateColorSystem(settings: ColorSettings): ColorSystem {
     input,
     ring,
     ...chartRoles(palettes),
-    sidebar: { light: n(50), dark: n(900) },
+    sidebar: surfaces.sidebar,
     "sidebar-foreground": foreground,
     "sidebar-primary": primaryRole.fill,
     "sidebar-primary-foreground": primaryRole.fg,
@@ -224,7 +239,7 @@ export function generateColorSystem(settings: ColorSettings): ColorSystem {
     ? withFg(solid("tertiary"))
     : { fill: roles.muted, fg: { light: n(900), dark: n(50) } }
   const link: Role = {
-    light: readable("primary", "#ffffff", 4.5, "darker"),
+    light: readable("primary", lightBg, 4.5, "darker"),
     dark: readable("primary", darkBg, 4.5, "lighter"),
   }
   const nextStep = (v: RoleValue, by: 1 | -1) => {
@@ -262,6 +277,41 @@ export function generateColorSystem(settings: ColorSettings): ColorSystem {
   }
 
   return { palettes, roles, extraRoles }
+}
+
+/**
+ * The page and the surfaces on it, in both modes. The presets stay on the
+ * neutral palette so the export reads as `--neutral-100` and keeps the
+ * neutral tint; a custom page is derived from the picked colors instead.
+ */
+function resolveSurfaces(
+  background: BackgroundSettings,
+  n: (step: Step) => RoleValue
+): Record<SurfaceName, Role> {
+  if (background.style === "custom") {
+    const light = parseColor(background.light ?? "") ?? "#ffffff"
+    const dark =
+      parseColor(background.dark ?? "") ?? deriveDarkBackground(light)
+    const l = generateSurfaces(light)
+    const d = generateSurfaces(dark)
+    const role = (name: SurfaceName): Role => ({
+      light: { hex: l[name] },
+      dark: { hex: d[name] },
+    })
+    return {
+      background: role("background"),
+      card: role("card"),
+      muted: role("muted"),
+      sidebar: role("sidebar"),
+    }
+  }
+  const tinted = background.style === "tinted"
+  return {
+    background: { light: tinted ? n(50) : WHITE, dark: n(950) },
+    card: { light: WHITE, dark: n(900) },
+    muted: { light: n(100), dark: n(800) },
+    sidebar: { light: tinted ? n(100) : n(50), dark: n(900) },
+  }
 }
 
 /**

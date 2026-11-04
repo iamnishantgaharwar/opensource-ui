@@ -36,6 +36,7 @@ export const PRESETS: Preset[] = [
         primary: "#2563eb",
         neutral: "slate",
         accent: { auto: true, harmony: "analogous", hex: null },
+        background: { style: "tinted" },
       },
       typography: { bodyFont: "inter", ratio: 1.2 },
       radius: { base: 0.5 },
@@ -47,7 +48,11 @@ export const PRESETS: Preset[] = [
     name: "Editorial",
     description: "Serif headlines, warm stone and rust, generous spacing",
     settings: {
-      color: { primary: "#9a3412", neutral: "stone" },
+      color: {
+        primary: "#9a3412",
+        neutral: "stone",
+        background: { style: "custom", light: "#faf7f2" },
+      },
       typography: {
         bodyFont: "source-serif-4",
         headingFont: "playfair-display",

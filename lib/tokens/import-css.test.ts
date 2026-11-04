@@ -42,6 +42,30 @@ describe("importThemeCss", () => {
     expect(found.map((f) => f.label)).toContain("Destructive")
   })
 
+  it("leaves the background default when the theme's page is white", () => {
+    const { settings } = importThemeCss(SHADCN_V4)
+    expect(settings.color.background).toEqual(
+      defaultSettings().color.background
+    )
+  })
+
+  it("reads a tinted page and its dark counterpart", () => {
+    const { settings, found } = importThemeCss(`
+      :root { --background: #fdf6e3; }
+      .dark { --background: oklch(0.17 0.01 90); }
+    `)
+    expect(settings.color.background.style).toBe("custom")
+    expect(settings.color.background.light).toBe("#fdf6e3")
+    expect(settings.color.background.dark).toBe("#110f0a")
+    expect(found.map((f) => f.label)).toContain("Background")
+  })
+
+  it("derives the dark page when the theme has no .dark block", () => {
+    const { settings } = importThemeCss(":root { --background: #f1f5f9; }")
+    expect(settings.color.background.light).toBe("#f1f5f9")
+    expect(settings.color.background.dark).toBeNull()
+  })
+
   it("reads v3 HSL channels and picks the closest neutral", () => {
     const { settings } = importThemeCss(SHADCN_V3_BLUE)
     expect(settings.color.primary).toBe("#2563eb")

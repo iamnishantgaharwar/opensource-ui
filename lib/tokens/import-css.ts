@@ -31,16 +31,28 @@ export interface ImportResult {
   skipped: string[]
 }
 
-/** `--name: value` pairs from the first `:root { … }` block, else anywhere. */
-function rootVariables(css: string): Map<string, string> {
-  const withoutComments = css.replace(/\/\*[\s\S]*?\*\//g, "")
-  const root =
-    /:root\s*\{([^}]*)\}/.exec(withoutComments)?.[1] ?? withoutComments
+const stripComments = (css: string) => css.replace(/\/\*[\s\S]*?\*\//g, "")
+
+/** `--name: value` pairs in a block of declarations. */
+function variables(block: string): Map<string, string> {
   const vars = new Map<string, string>()
-  for (const m of root.matchAll(/--([\w-]+)\s*:\s*([^;]+);/g)) {
+  for (const m of block.matchAll(/--([\w-]+)\s*:\s*([^;]+);/g)) {
     if (!vars.has(m[1])) vars.set(m[1], m[2].trim())
   }
   return vars
+}
+
+/** `--name: value` pairs from the first `:root { … }` block, else anywhere. */
+function rootVariables(css: string): Map<string, string> {
+  const withoutComments = stripComments(css)
+  return variables(
+    /:root\s*\{([^}]*)\}/.exec(withoutComments)?.[1] ?? withoutComments
+  )
+}
+
+/** The same, from the `.dark { … }` block; empty when the theme has none. */
+function darkVariables(css: string): Map<string, string> {
+  return variables(/\.dark\s*\{([^}]*)\}/.exec(stripComments(css))?.[1] ?? "")
 }
 
 /** shadcn v3 writes colors as bare channels: "222.2 47.4% 11.2%". */
@@ -104,6 +116,7 @@ function catalogFont(stack: string): FontId | null {
 
 export function importThemeCss(css: string): ImportResult {
   const vars = rootVariables(css)
+  const darkVars = darkVariables(css)
   const found: ImportedItem[] = []
   const skipped: string[] = []
   const color: Partial<ColorSettings> = {}
@@ -155,6 +168,22 @@ export function importThemeCss(css: string): ImportResult {
       label: "Neutral",
       value: `${NEUTRAL_PRESETS[color.neutral].label} (closest)`,
       swatch: gray,
+    })
+  }
+
+  // Only a page that isn't white says something about the look; a white one
+  // is the default. The dark page comes from the `.dark` block when it has
+  // one, and is derived from the light page otherwise.
+  const page = vars.has("background") ? toColor(vars.get("background")!) : null
+  if (page && hexToOklch(page).l < 0.99) {
+    const darkPage = darkVars.has("background")
+      ? toColor(darkVars.get("background")!)
+      : null
+    color.background = { style: "custom", light: page, dark: darkPage }
+    found.push({
+      label: "Background",
+      value: page.toUpperCase(),
+      swatch: page,
     })
   }
 

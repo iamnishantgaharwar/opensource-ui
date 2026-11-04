@@ -4,6 +4,7 @@ import { ArrowDown01Icon } from "@hugeicons/core-free-icons"
 import { HugeiconsIcon } from "@hugeicons/react"
 import { useId, useMemo } from "react"
 
+import { BackgroundPicker } from "@/components/color/background-picker"
 import { BrandSlotField } from "@/components/color/brand-slot-field"
 import { ColorInput } from "@/components/color/color-input"
 import { NeutralPicker } from "@/components/color/neutral-picker"
@@ -95,6 +96,22 @@ export function ColorControls() {
           value={color.neutral}
           primary={color.primary}
           onChange={(neutral) => update({ neutral })}
+        />
+      </Section>
+
+      <Section
+        id="background"
+        size="sm"
+        title="Background"
+        description="The page color and the surfaces on it"
+        className="gap-3"
+      >
+        <BackgroundPicker
+          aria-labelledby="background-title"
+          value={color.background}
+          neutral={color.neutral}
+          primary={color.primary}
+          onChange={(background) => update({ background })}
         />
       </Section>
 

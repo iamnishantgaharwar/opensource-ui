@@ -13,6 +13,7 @@ import { useId, useMemo, useState } from "react"
 import Link from "next/link"
 import { HexColorPicker } from "react-colorful"
 
+import { BackgroundPicker } from "@/components/color/background-picker"
 import { ColorTextField, EMPTY_SWATCH } from "@/components/color/color-input"
 import { NeutralPicker } from "@/components/color/neutral-picker"
 import { RadiusControls } from "@/components/radius/radius-controls"
@@ -170,6 +171,22 @@ export function ColorToolbar({ children }: { children?: React.ReactNode }) {
             value={color.neutral}
             primary={color.primary}
             onChange={(neutral) => update({ neutral })}
+          />
+        </ToolPopover>
+        <ToolPopover
+          label="Background"
+          trigger={<BackgroundSwatch settings={color} />}
+          className="w-80"
+        >
+          <PanelHeader
+            title="Background"
+            hint="The page color and the surfaces on it"
+          />
+          <BackgroundPicker
+            value={color.background}
+            neutral={color.neutral}
+            primary={color.primary}
+            onChange={(background) => update({ background })}
           />
         </ToolPopover>
         <ToolPopover
@@ -421,6 +438,24 @@ function NeutralSwatch({
         className="block size-5 rounded-full ring-1 ring-foreground/15"
         style={{
           background: `linear-gradient(135deg, ${shades[200]} 50%, ${shades[700]} 50%)`,
+        }}
+      />
+    </button>
+  )
+}
+
+/** The light page over the dark one, split like the page itself. */
+function BackgroundSwatch({
+  settings,
+  ...props
+}: { settings: ColorSettings } & React.ComponentProps<"button">) {
+  const { roles } = generateColorSystem(settings)
+  return (
+    <button type="button" {...props}>
+      <span
+        className="block size-5 rounded-full ring-1 ring-foreground/15"
+        style={{
+          background: `linear-gradient(135deg, ${roles.background.light.hex} 50%, ${roles.background.dark.hex} 50%)`,
         }}
       />
     </button>

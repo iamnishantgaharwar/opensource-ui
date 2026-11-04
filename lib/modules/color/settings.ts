@@ -1,5 +1,6 @@
 import type { Harmony } from "@/lib/modules/color/harmony"
 import type { AnchorMode } from "@/lib/modules/color/scale"
+import type { BackgroundStyle } from "@/lib/modules/color/surface"
 
 /**
  * An optional brand color. With `auto` on, the color is suggested from
@@ -23,6 +24,17 @@ export const NEUTRAL_PRESETS = {
 
 export type NeutralPreset = keyof typeof NEUTRAL_PRESETS
 
+/**
+ * The page background. `default` and `tinted` follow the neutral palette;
+ * `custom` uses the picked colors — a null `light` means white, and a null
+ * `dark` is derived from the light one.
+ */
+export interface BackgroundSettings {
+  style: BackgroundStyle
+  light: string | null
+  dark: string | null
+}
+
 /** How shadcn's `secondary` / `accent` roles use the brand palettes. */
 export type BrandRoleStyle = "subtle" | "solid"
 
@@ -40,6 +52,7 @@ export interface ColorSettings {
   accent: BrandSlot
   tertiary: BrandSlot
   neutral: NeutralPreset
+  background: BackgroundSettings
   semantic: Record<SemanticColor, string>
   anchor: AnchorMode
   brandRoleStyle: BrandRoleStyle
@@ -51,6 +64,7 @@ export const DEFAULT_COLOR_SETTINGS: ColorSettings = {
   accent: { auto: false, harmony: "complementary", hex: null },
   tertiary: { auto: false, harmony: "triadic", hex: null },
   neutral: "tinted",
+  background: { style: "default", light: null, dark: null },
   // Tailwind green-600, amber-500, blue-600 and red-600 (shadcn's destructive).
   semantic: {
     success: "#00a63e",

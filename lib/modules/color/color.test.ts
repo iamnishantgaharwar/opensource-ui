@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest"
 
 import {
+  checkContrast,
   colorModule,
   contrast,
   DEFAULT_COLOR_SETTINGS,
@@ -182,6 +183,82 @@ describe("semantic colors", () => {
       expect(contrast(role.light.hex, fg.light.hex)).toBeGreaterThanOrEqual(4.5)
     }
   )
+})
+
+describe("background", () => {
+  const system = (background: Partial<ColorSettings["background"]>) =>
+    generateColorSystem(
+      settings({
+        background: { style: "custom", light: null, dark: null, ...background },
+      })
+    )
+
+  it("keeps shadcn's white page by default", () => {
+    const { roles } = generateColorSystem(settings())
+    expect(roles.background.light.ref).toBe("white")
+    expect(roles.card.light.ref).toBe("white")
+    expect(roles.sidebar.light.ref).toBe("neutral.50")
+  })
+
+  it("tints the light page and keeps cards white", () => {
+    const { roles } = generateColorSystem(
+      settings({ background: { style: "tinted", light: null, dark: null } })
+    )
+    expect(roles.background.light.ref).toBe("neutral.50")
+    expect(roles.card.light.ref).toBe("white")
+    expect(roles.sidebar.light.ref).toBe("neutral.100")
+    // Dark mode is already tinted by the neutral palette.
+    expect(roles.background.dark.ref).toBe("neutral.950")
+  })
+
+  it("uses a custom page color and derives its surfaces", () => {
+    const { roles } = system({ light: "#fdf6e3" })
+    expect(roles.background.light.hex).toBe("#fdf6e3")
+    expect(hexToOklch(roles.card.light.hex).l).toBeGreaterThan(
+      hexToOklch("#fdf6e3").l
+    )
+    expect(hexToOklch(roles.muted.light.hex).l).toBeLessThan(
+      hexToOklch("#fdf6e3").l
+    )
+  })
+
+  it("derives the dark page from the light one when it's not set", () => {
+    const { roles } = system({ light: "#fdf6e3" })
+    expect(hexToOklch(roles.background.dark.hex).l).toBeLessThan(0.2)
+    expect(roles.background.dark.hex).not.toBe("#fdf6e3")
+  })
+
+  it("takes an explicit dark page color", () => {
+    const { roles } = system({ light: "#ffffff", dark: "#000000" })
+    expect(roles.background.dark.hex).toBe("#000000")
+    expect(roles.card.dark.hex).not.toBe("#000000")
+  })
+
+  it("falls back to white for an unreadable custom color", () => {
+    const { roles } = system({ light: "not a color" })
+    expect(roles.background.light.hex).toBe("#ffffff")
+  })
+
+  it("keeps text, links and rings readable on a custom page", () => {
+    for (const background of [
+      { light: "#fdf6e3" },
+      { light: "#f1f5f9", dark: "#0b1020" },
+      { light: "#ffffff", dark: "#000000" },
+    ]) {
+      const sys = system(background)
+      const failing = checkContrast(sys).filter(
+        (r) => !r.light.pass || !r.dark.pass
+      )
+      expect(
+        failing.map((r) => r.id),
+        JSON.stringify(background)
+      ).toEqual([])
+    }
+  })
+
+  it("is deterministic", () => {
+    expect(system({ light: "#fdf6e3" })).toEqual(system({ light: "#fdf6e3" }))
+  })
 })
 
 describe("colorModule", () => {
