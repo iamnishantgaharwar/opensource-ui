@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next"
 import { Geist_Mono, Inter } from "next/font/google"
+import Script from "next/script"
 
 import "./globals.css"
 import { InlineScript } from "@/components/inline-script"
@@ -94,6 +95,11 @@ export default function RootLayout({
           <TooltipProvider>{children}</TooltipProvider>
           <Toaster position="bottom-right" />
         </ThemeProvider>
+        <Script
+          src="https://static.cloudflareinsights.com/beacon.min.js"
+          data-cf-beacon='{"token": "493d21e0c46b4944b54465c65ab110aa"}'
+          strategy="afterInteractive"
+        />
       </body>
     </html>
   )
