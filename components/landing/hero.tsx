@@ -5,7 +5,7 @@ import Link from "next/link"
 import { LandingHeader } from "@/components/landing/landing-header"
 import { Beam, FadeIn, FadeUp } from "@/components/landing/motion"
 import { Button } from "@/components/ui/button"
-import { GITHUB_URL } from "@/lib/site"
+import { GITHUB_URL, PRODUCT_HUNT } from "@/lib/site"
 
 // Soft light stripes over the wash (dark-scoped, so foreground is near
 // white): [left %, width %, opacity %].
@@ -55,6 +55,9 @@ export function Hero() {
         aria-labelledby="hero-title"
         className="relative mx-auto flex max-w-7xl flex-col items-center gap-6 px-4 pt-12 pb-44 text-center sm:px-8 sm:pb-52"
       >
+        <FadeUp>
+          <ProductHuntBadge />
+        </FadeUp>
         <FadeUp delay={0.08}>
           <h1
             id="hero-title"
@@ -107,5 +110,21 @@ function HeroActions() {
         Free and open source. No sign-up, everything runs in your browser.
       </p>
     </div>
+  )
+}
+
+/** Product Hunt's own featured badge, linking to the csskit launch. */
+function ProductHuntBadge() {
+  return (
+    <a href={PRODUCT_HUNT.url} target="_blank" rel="noreferrer">
+      {/* eslint-disable-next-line @next/next/no-img-element -- Product Hunt's live SVG, served from their API */}
+      <img
+        src={PRODUCT_HUNT.badge}
+        alt="csskit: One brand color in, a complete design system out | Product Hunt"
+        width={250}
+        height={54}
+        className="h-[54px] w-[250px]"
+      />
+    </a>
   )
 }

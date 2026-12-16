@@ -5,6 +5,13 @@ export const GITHUB_URL = "https://github.com/iamnishantgaharwar/opensource-ui"
 export const ISSUES_URL = `${GITHUB_URL}/issues`
 export const COFFEE_URL = "https://buymeacoffee.com/nishantgaharwar"
 
+/** The csskit launch on Product Hunt and its featured badge. */
+export const PRODUCT_HUNT = {
+  url: "https://www.producthunt.com/posts/csskit?embed=true&utm_source=badge-featured&utm_medium=badge&utm_campaign=badge-csskit",
+  badge:
+    "https://api.producthunt.com/widgets/embed-image/v1/featured.svg?post_id=1357632&theme=light",
+}
+
 /**
  * The one brand color the landing page is drawn with: the app's default, so
  * the illustrations match the screenshots.
