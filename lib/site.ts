@@ -18,7 +18,7 @@ export const PRODUCT_HUNT = {
  */
 export const LANDING_BRAND = DEFAULT_COLOR_SETTINGS.primary
 
-const PRODUCTION_URL = "https://opensource-ui.nishantgaharwar.com"
+const PRODUCTION_URL = "https://csskit.nishantgaharwar.com"
 
 /**
  * Where the site is deployed, for canonical URLs, social images and the
