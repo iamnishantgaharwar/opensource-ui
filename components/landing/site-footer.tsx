@@ -1,6 +1,8 @@
 import { Cookie } from "next/font/google"
+import Link from "next/link"
 
 import { LogoWordmark } from "@/components/logo-wordmark"
+import { GUIDES } from "@/lib/guides"
 import { COFFEE_URL } from "@/lib/site"
 
 // Buy Me a Coffee's button face; only the button uses it.
@@ -53,6 +55,23 @@ export function SiteFooter() {
             <CoffeeButton />
           </div>
         </div>
+        <nav aria-labelledby="footer-guides" className="flex flex-col gap-3">
+          <h2 id="footer-guides" className="text-sm font-medium">
+            Guides
+          </h2>
+          <ul className="flex flex-col gap-2 text-sm text-muted-foreground">
+            {GUIDES.map((guide) => (
+              <li key={guide.slug}>
+                <Link
+                  href={`/${guide.slug}`}
+                  className="rounded-sm outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50"
+                >
+                  {guide.title}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
       </div>
       <p className="mx-auto max-w-7xl px-4 pb-8 text-[13px] text-muted-foreground sm:px-8">
         © 2026 csskit
